@@ -1,35 +1,57 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { Suspense, useState } from "react";
+import "./App.css";
+
+import AvailablePlayers from "./components/AvailablePlayers/AvailablePlayers";
+import Navbar from "./components/Navbar/Navbar";
+import SelectedPlayers from "./components/SelectedPlayers/SelectedPlayers";
+import AvailavbeHeading from "./components/AvailavbeHeading";
+
+const fetchPlayers = async () => {
+  const res = (await fetch("/players.json")).json();
+  return res;
+};
+const playersPromise = fetchPlayers();
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [showSection, setShowSection] = useState(true);
+  const [balance, setBalance] = useState(600000000);
+
+  const handleSection = (x) => {
+    setShowSection(x);
+  };
+
+  const handleBalance = (perPlayerBalance) => {
+    if (balance < perPlayerBalance) {
+      alert("Your Balance is Not Sufficient");
+      return false;
+    }
+    setBalance((prev) => prev - Number(perPlayerBalance));
+    return true;
+  };
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    <div className="max-w-11/12 mx-auto space-y-6">
+      <Navbar balance={balance}></Navbar>
+      <AvailavbeHeading
+        handleSection={handleSection}
+        showSection={showSection}
+      ></AvailavbeHeading>
+      {showSection ? (
+        <Suspense
+          fallback={
+            <span className="block mx-auto loading loading-bars loading-xl"></span>
+          }
+        >
+          <AvailablePlayers
+            playersPromise={playersPromise}
+            handleBalance={handleBalance}
+          ></AvailablePlayers>
+        </Suspense>
+      ) : (
+        <SelectedPlayers></SelectedPlayers>
+      )}
+    </div>
+  );
 }
 
-export default App
+export default App;
